@@ -157,8 +157,10 @@ GET /hksar/lcsd/swimming-pools/8.json
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `latitude` | `number` | WGS84 latitude (decimal degrees) |
-| `longitude` | `number` | WGS84 longitude (decimal degrees) |
+| `latitude` | `number \| null` | WGS84 latitude (decimal degrees). `null` when the location is unknown |
+| `longitude` | `number \| null` | WGS84 longitude (decimal degrees). `null` when the location is unknown |
+
+> The `coordinates` object is always present, but one pool currently has `null` for both values. Check for `null` before plotting a pool on a map.
 
 ---
 
@@ -215,7 +217,7 @@ Describes when the pool is open and what is closed for maintenance.
 
 #### `schedule.sessions[]`
 
-An array of session schedule entries. Each entry defines the opening hours for a given combination of days, facility subset, and date range. **Entries are ordered from most specific (winter restrictions) to least specific (full-season default).** To resolve the current schedule, find the first entry whose `days`, `valid_from`, and `valid_until` match today.
+An array of session schedule entries. Each entry defines the opening hours for a given combination of days, facility subset, and date range. Some pools split their hours across several entries that apply on the same day, for example one entry for part of the facilities and another for the rest. To resolve the current schedule, **collect every entry** whose `days`, `valid_from`, and `valid_until` match today (skipping entries with `exclude_public_holidays` on a public holiday), then combine them. Do not stop at the first match, or you will miss facilities and slots.
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -290,7 +292,7 @@ One-off closures published in the LCSD "Notice of Temporary Closure" table. Thes
 |----------|------|-------------|
 | `start` | `string` | Closure start as ISO 8601 datetime `YYYY-MM-DDTHH:MM` (HKT) |
 | `end` | `string` | Closure end as ISO 8601 datetime `YYYY-MM-DDTHH:MM` (HKT) |
-| `facility_ids` | `integer[] \| null` | Which facilities are affected. `null` = all facilities. A specific list means only those `fid` values are closed |
+| `facility_ids` | `integer[] \| null` | Which facilities are affected. `null` = all facilities. A specific list means only those `fid` values are closed. A closure covering the whole pool should be `null`, but some are published as a list of every `fid`; treat both as a whole-pool closure |
 | `reason_en` | `string \| null` | Reason for closure as listed by LCSD (e.g. `"School Swimming Gala"`, `"Insufficient Lifeguard"`) |
 | `remark_en` | `string \| null` | Additional remarks from the LCSD notice, if any |
 
@@ -340,14 +342,17 @@ function toDecimalHour(hhmm) {
   return h + m / 60;
 }
 
-const activeSession = pool.schedule.sessions.find(sess =>
+// A pool can have several matching entries (e.g. split by facility), so use all of them
+const activeSessions = pool.schedule.sessions.filter(sess =>
   sess.days.includes(currentDow) && inRange(sess.valid_from, sess.valid_until)
 );
 
-const openSlot = activeSession?.slots.find(slot =>
-  currentHour >= toDecimalHour(slot.open) &&
-  currentHour <  toDecimalHour(slot.close)
-);
+const openSlot = activeSessions
+  .flatMap(sess => sess.slots)
+  .find(slot =>
+    currentHour >= toDecimalHour(slot.open) &&
+    currentHour <  toDecimalHour(slot.close)
+  );
 
 console.log(openSlot ? `Open — Session ${openSlot.session}` : 'Closed');
 ```
@@ -357,12 +362,15 @@ console.log(openSlot ? `Open — Session ${openSlot.session}` : 'Closed');
 ```js
 const pool = await fetch(`${BASE}/40.json`).then(r => r.json());
 
-// Find the active session entry for today
-const activeSession = /* ... same logic as above ... */;
+// Find all active session entries for today (same filter as above)
+const activeSessions = /* ... same logic as above ... */;
 
-const openFids = activeSession?.facility_ids ?? pool.facilities.map(f => f.fid);
+const allFids = pool.facilities.map(f => f.fid);
+const openFids = new Set(
+  activeSessions.flatMap(s => s.facility_ids ?? allFids)
+);
 
-const openFacilities = pool.facilities.filter(f => openFids.includes(f.fid));
+const openFacilities = pool.facilities.filter(f => openFids.has(f.fid));
 console.log(openFacilities.map(f => f.name_en));
 ```
 
