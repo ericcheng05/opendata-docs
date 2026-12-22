@@ -292,7 +292,7 @@ One-off closures published in the LCSD "Notice of Temporary Closure" table. Thes
 |----------|------|-------------|
 | `start` | `string` | Closure start as ISO 8601 datetime `YYYY-MM-DDTHH:MM` (HKT) |
 | `end` | `string` | Closure end as ISO 8601 datetime `YYYY-MM-DDTHH:MM` (HKT) |
-| `facility_ids` | `integer[] \| null` | Which facilities are affected. `null` = all facilities. A specific list means only those `fid` values are closed. A closure covering the whole pool should be `null`, but some are published as a list of every `fid`; treat both as a whole-pool closure |
+| `facility_ids` | `integer[] \| null` | Which facilities are affected. `null` = all facilities. A specific list means only those `fid` values are closed. `null` is allowed, but in the current data whole-pool closures are published as a list of every `fid` rather than `null`. Treat a list that covers every facility as a whole-pool closure |
 | `reason_en` | `string \| null` | Reason for closure as listed by LCSD (e.g. `"School Swimming Gala"`, `"Insufficient Lifeguard"`) |
 | `remark_en` | `string \| null` | Additional remarks from the LCSD notice, if any |
 
