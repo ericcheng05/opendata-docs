@@ -14,7 +14,7 @@ Documentation for public Hong Kong open datasets, republished as plain JSON.
 | [swimming-pool-admission](docs/hksar/lcsd/swimming-pool-admission.md) | `/hksar/lcsd/swimming-pool-admission/latest.json` | LCSD public swimming pools — live and historical admission figures |
 | [restaurants](docs/restaurants.md) | `/restaurants/index.json` | Restaurant branch listings, ordering systems, and dine-in table QR mappings |
 
-Each dataset's doc describes its JSON file layout, field reference, and usage examples.
+Each dataset's doc describes its JSON file layout, field reference, and usage examples. Each also links to its JSON Schema files, published beside the data, which are the authority on fields and types.
 
 ## Layout
 

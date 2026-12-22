@@ -11,6 +11,16 @@ https://opendata.myexample.work/hksar/holidays/index.json
 
 ---
 
+## Schema
+
+Machine-readable [JSON Schema](https://json-schema.org/) (draft 2020-12) files are published beside the data. They define the required fields, types and allowed values, and do not allow extra fields.
+
+| Schema | Describes |
+|---|---|
+| [`hksar/holidays/schema.json`](https://opendata.myexample.work/hksar/holidays/schema.json) | `index.json` |
+
+---
+
 ## `hksar/holidays/index.json`
 
 ```json
@@ -24,22 +34,22 @@ https://opendata.myexample.work/hksar/holidays/index.json
 
 | Property | Type | Description |
 |---|---|---|
-| `holidays` | `Holiday[]` | Every holiday in the source feed, in feed order (currently 2024–2026) |
+| `holidays` | `Holiday[]` | Holidays by year, oldest first (currently 2023–2027). At least one entry |
 
 ### `Holiday`
 
 | Property | Type | Description |
 |---|---|---|
-| `name` | `string` | Holiday name, as published by the source |
-| `year` | `integer` | Calendar year |
+| `name` | `string` | Holiday name, as published by the source. Not empty |
+| `year` | `integer` | Calendar year (2000–2100) |
 | `month` | `integer` | Month, **0-indexed** (`0` = January … `11` = December), matching JavaScript `Date` conventions |
-| `date` | `integer` | Day of the month |
+| `date` | `integer` | Day of the month (1–31) |
 
 ---
 
 ## Notes
 
-- The file is a straight re-shaping of the source iCal feed's `vevent` entries — no filtering or deduplication is applied.
+- Each entry is a re-shaping of one `vevent` in the source iCal feed. The feed only carries recent years, so past years are kept here after it drops them; a sync only adds years that are missing.
 - `month` is 0-indexed to match `Date.getMonth()`/`new Date(year, month, date)` in JavaScript. Add 1 when formatting for display or other date libraries.
 
 ---

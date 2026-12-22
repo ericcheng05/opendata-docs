@@ -11,6 +11,17 @@ https://opendata.myexample.work/restaurants/index.json
 
 ---
 
+## Schema
+
+Machine-readable [JSON Schema](https://json-schema.org/) (draft 2020-12) files are published beside the data. They define the required fields, types and allowed values, and do not allow extra fields.
+
+| Schema | Describes |
+|---|---|
+| [`restaurants/index.schema.json`](https://opendata.myexample.work/restaurants/index.schema.json) | `index.json` |
+| [`restaurants/schema.json`](https://opendata.myexample.work/restaurants/schema.json) | `{slug}.json` |
+
+---
+
 ## Files
 
 | File | Description |
@@ -64,8 +75,11 @@ https://opendata.myexample.work/restaurants/index.json
 
 ### `Branch`
 
+A branch is either just its `id`, or has every property below.
+
 | Property | Type | Description |
 |---|---|---|
+| `id` | `string` | The chain's own store ID. Unique within one restaurant; may change if the chain switches ordering system. Always present |
 | `branch` | `string` | Human-readable branch name (e.g. `"Jordan"`, `"Mong Kok"`) |
 | `system` | `string` | Name of the online ordering platform used at this branch |
 | `system_url` | `string` | Homepage of the ordering platform provider |
@@ -104,8 +118,9 @@ All fields are optional — only present when the branch supports that flow.
 
 ## Notes
 
-- **Sushiro is a stub.** `restaurants/sushiro.json` lists branches as `{ "id": number }` only — Sushiro's own store IDs — with none of the `Branch` fields above.
-- A slug can never be `index`, since that name is taken by the registry file.
+- **Sushiro branches carry only `id`** (Sushiro's own store number), with none of the other `Branch` properties.
+- A slug can never be `index` or `schema`, since those names are taken by the registry and schema files.
+- All URLs start with `http://` or `https://`.
 
 ---
 
@@ -113,6 +128,7 @@ All fields are optional — only present when the branch supports that flow.
 
 ```json
 {
+  "id": "444394119229440",
   "branch": "Jordan",
   "system": "aigens",
   "system_url": "https://www.aigens.com/zh-hant/",

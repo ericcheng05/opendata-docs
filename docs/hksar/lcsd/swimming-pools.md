@@ -15,6 +15,17 @@ https://opendata.myexample.work/hksar/lcsd/swimming-pools/index.json
 
 ---
 
+## Schema
+
+Machine-readable [JSON Schema](https://json-schema.org/) (draft 2020-12) files are published beside the data. They define the required fields, types and allowed values, and do not allow extra fields.
+
+| Schema | Describes |
+|---|---|
+| [`hksar/lcsd/swimming-pools/index.schema.json`](https://opendata.myexample.work/hksar/lcsd/swimming-pools/index.schema.json) | `index.json` |
+| [`hksar/lcsd/swimming-pools/schema.json`](https://opendata.myexample.work/hksar/lcsd/swimming-pools/schema.json) | `{swpId}.json` |
+
+---
+
 ## Files
 
 | File | Description |
