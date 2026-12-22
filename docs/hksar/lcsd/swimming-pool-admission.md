@@ -17,6 +17,17 @@ https://opendata.myexample.work/hksar/lcsd/swimming-pool-admission/latest.json
 
 ---
 
+## Schema
+
+Machine-readable [JSON Schema](https://json-schema.org/) (draft 2020-12) files are published beside the data. They define the required fields, types and allowed values, and do not allow extra fields.
+
+| Schema | Describes |
+|---|---|
+| [`hksar/lcsd/swimming-pool-admission/latest.schema.json`](https://opendata.myexample.work/hksar/lcsd/swimming-pool-admission/latest.schema.json) | `latest.json` |
+| [`hksar/lcsd/swimming-pool-admission/schema.json`](https://opendata.myexample.work/hksar/lcsd/swimming-pool-admission/schema.json) | `{YYYY-MM-DD}.json` |
+
+---
+
 ## Files
 
 | File | Description |
@@ -60,7 +71,7 @@ Figures are captured roughly **every 15 minutes during pool opening hours** (~06
 |----------|------|-------------|
 | `captured_at` | `string` | Capture time as ISO 8601 with `+08:00` offset (HKT) |
 | `source` | `string` | Origin host of the figures |
-| `total` | `integer` | Number of pool records in this snapshot |
+| `total` | `integer` | Number of pool records in this snapshot (at least 1) |
 | `pools` | `AdmissionRecord[]` | One entry per pool — see below |
 
 ---
@@ -71,8 +82,8 @@ Figures are captured roughly **every 15 minutes during pool opening hours** (~06
 |----------|------|-------------|
 | `swpId` | `integer \| null` | Official LCSD pool ID, resolved by name against the static dataset. Use it to look up name, district, and location in `swimming-pools/{swpId}.json`. `null` only if the source name could not be matched |
 | `status` | `string` | Operational state — see values below |
-| `max_capacity` | `integer \| null` | Maximum simultaneous swimmers allowed. `null` when the pool is closed |
-| `current_admission` | `integer \| null` | Swimmers currently admitted. `null` when the pool is closed |
+| `max_capacity` | `integer \| null` | Maximum simultaneous swimmers allowed (0 or more). `null` when the pool is closed |
+| `current_admission` | `integer \| null` | Swimmers currently admitted (0 or more). `null` when the pool is closed |
 | `name_en` | `string` (optional) | **Fallback only.** Present *only* when `swpId` is `null`, so an unmatched pool stays identifiable |
 
 Records are ordered by `swpId` ascending (unresolved pools, if any, sort last).
